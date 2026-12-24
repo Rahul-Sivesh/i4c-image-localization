@@ -1,0 +1,4 @@
+numpy
+onnxruntime
+flask
+opencv-python-headless

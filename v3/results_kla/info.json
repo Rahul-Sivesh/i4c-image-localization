@@ -1,0 +1,7 @@
+{
+ "test_images": 320,
+ "split_file": true,
+ "device": "cuda",
+ "trust_scale": 2.1249561309814453,
+ "trust_coverage": 0.899658489227295
+}

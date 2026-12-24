@@ -1,0 +1,15 @@
+new params: 0 unexpected: 0 total 776705
+{'step': 0, 'sem': 31.73016357421875, 'nat': 25.7846736907959}
+train_v3.py:65: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log.append(dict(step=s, loss=float(loss), sec=time.time() - t0, **val(m))); print(log[-1], flush=True)
+{'step': 250, 'loss': 0.04542447626590729, 'sec': 234.2498550415039, 'sem': 33.45737075805664, 'nat': 25.558441162109375}
+{'step': 500, 'loss': 0.05878491699695587, 'sec': 400.70626068115234, 'sem': 33.337364196777344, 'nat': 25.46663475036621}
+{'step': 750, 'loss': 0.06710893660783768, 'sec': 566.4047663211823, 'sem': 33.91307830810547, 'nat': 25.781423568725586}
+{'step': 1000, 'loss': 0.0364348441362381, 'sec': 737.5715689659119, 'sem': 33.55255889892578, 'nat': 25.958810806274414}
+{'step': 1250, 'loss': 0.05140110105276108, 'sec': 901.67356133461, 'sem': 34.18212127685547, 'nat': 25.88751220703125}
+{'step': 1500, 'loss': 0.05794786661863327, 'sec': 1071.3302381038666, 'sem': 34.527652740478516, 'nat': 26.05282974243164}
+{'step': 1750, 'loss': 0.04140400141477585, 'sec': 1236.563360452652, 'sem': 34.61513900756836, 'nat': 26.029882431030273}
+{'step': 2000, 'loss': 0.055144160985946655, 'sec': 1403.1970484256744, 'sem': 34.66862869262695, 'nat': 26.058391571044922}
+{'step': 2250, 'loss': 0.06567227095365524, 'sec': 1570.4338104724884, 'sem': 34.67900085449219, 'nat': 26.097736358642578}
+{'step': 2400, 'loss': 0.04930488020181656, 'sec': 1672.406277179718, 'sem': 34.714420318603516, 'nat': 26.08780860900879}

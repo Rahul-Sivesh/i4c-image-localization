@@ -1,0 +1,65 @@
+sem_sim/nominal {'Bicubic': (25.73, 0.5752, 0.1839), 'NLM + bicubic': (32.07, 0.8858, 0.0901), 'BM3D + bicubic': (34.01, 0.9242, 0.07), 'V2 (submitted)': (32.14, 0.8654, 0.0985), 'V2 fine-tuned': (35.32, 0.9436, 0.058), 'V2 + edge loss': (35.34, 0.944, 0.0581), 'V3 dot attention': (35.47, 0.9463, 0.0566), 'V3 (proposed)': (35.53, 0.9479, 0.0544), 'V3 + self-ensemble': (35.69, 0.9498, 0.0536), 'V2 final': (35.37, 0.9455, 0.0573), 'V3 final': (35.5, 0.9493, 0.054)}
+   V3 - V2 (submitted) PSNR +3.37 [3.12, 3.63] wins 100%
+   V3 - BM3D + bicubic PSNR +1.49 [1.30, 1.70] wins 92%
+   V3 - V2 final PSNR +0.14 [0.08, 0.19] wins 68%
+real_sem/nominal {'Bicubic': (28.83, 0.677, 0.1409), 'NLM + bicubic': (33.26, 0.9239, 0.0427), 'BM3D + bicubic': (34.48, 0.9344, 0.0346), 'V2 (submitted)': (32.36, 0.825, 0.095), 'V2 fine-tuned': (34.14, 0.9318, 0.0419), 'V2 + edge loss': (34.11, 0.9318, 0.0425), 'V3 dot attention': (33.98, 0.9331, 0.0428), 'V3 (proposed)': (34.16, 0.9348, 0.0393), 'V3 + self-ensemble': (34.26, 0.9356, 0.0395), 'V2 final': (34.79, 0.9352, 0.0398), 'V3 final': (34.58, 0.9359, 0.0373)}
+   V3 - V2 (submitted) PSNR +2.22 [1.95, 2.48] wins 88%
+   V3 - BM3D + bicubic PSNR +0.11 [0.01, 0.21] wins 56%
+   V3 - V2 final PSNR -0.21 [-0.22, -0.19] wins 4%
+bsds/nominal {'Bicubic': (22.82, 0.5751, 0.1786), 'NLM + bicubic': (24.63, 0.6873, 0.1379), 'BM3D + bicubic': (25.09, 0.7197, 0.1158), 'V2 (submitted)': (25.38, 0.7276, 0.1151), 'V2 fine-tuned': (25.58, 0.7377, 0.119), 'V2 + edge loss': (25.58, 0.7372, 0.1195), 'V3 dot attention': (25.71, 0.7565, 0.102), 'V3 (proposed)': (25.7, 0.7566, 0.1023), 'V3 + self-ensemble': (25.78, 0.7598, 0.1014), 'V2 final': (25.37, 0.7229, 0.1273), 'V3 final': (25.65, 0.7527, 0.1032)}
+   V3 - V2 (submitted) PSNR +0.27 [0.21, 0.33] wins 76%
+   V3 - BM3D + bicubic PSNR +0.56 [0.49, 0.63] wins 92%
+   V3 - V2 final PSNR +0.28 [0.24, 0.32] wins 90%
+urban/nominal {'Bicubic': (21.37, 0.6247, 0.1789), 'NLM + bicubic': (22.86, 0.6976, 0.1328), 'BM3D + bicubic': (23.31, 0.7367, 0.1117), 'V2 (submitted)': (23.59, 0.747, 0.1157), 'V2 fine-tuned': (23.65, 0.7437, 0.1214), 'V2 + edge loss': (23.64, 0.7437, 0.1214), 'V3 dot attention': (23.77, 0.7617, 0.1059), 'V3 (proposed)': (23.74, 0.7588, 0.1072), 'V3 + self-ensemble': (23.84, 0.7625, 0.1056), 'V2 final': (23.33, 0.7211, 0.1382), 'V3 final': (23.6, 0.7456, 0.1155)}
+   V3 - V2 (submitted) PSNR +0.01 [-0.08, 0.09] wins 50%
+   V3 - BM3D + bicubic PSNR +0.29 [0.15, 0.43] wins 71%
+   V3 - V2 final PSNR +0.27 [0.21, 0.33] wins 83%
+sem_sim/severe {'Bicubic': (17.54, 0.2473, 0.278), 'V2 (submitted)': (18.83, 0.2873, 0.2748), 'V2 fine-tuned': (20.18, 0.3678, 0.2587), 'V2 + edge loss': (20.19, 0.3691, 0.2585), 'V3 dot attention': (21.92, 0.4404, 0.243), 'V3 (proposed)': (21.32, 0.4032, 0.2456), 'V2 final': (29.96, 0.8631, 0.1191), 'V3 final': (30.41, 0.8799, 0.1084), 'BM3D + bicubic': (29.11, 0.8382, 0.1336)}
+   V3 - V2 (submitted) PSNR +11.58 [11.19, 11.95] wins 100%
+   V3 - BM3D + bicubic PSNR +1.30 [1.09, 1.52] wins 90%
+   V3 - V2 final PSNR +0.44 [0.39, 0.49] wins 94%
+real_sem/severe {'Bicubic': (20.34, 0.2833, 0.286), 'V2 (submitted)': (20.98, 0.3097, 0.2832), 'V2 fine-tuned': (22.14, 0.3801, 0.2615), 'V2 + edge loss': (22.04, 0.3755, 0.2618), 'V3 dot attention': (22.74, 0.4171, 0.2551), 'V3 (proposed)': (22.46, 0.3966, 0.2581), 'V2 final': (30.27, 0.8971, 0.0842), 'V3 final': (30.32, 0.9015, 0.0805), 'BM3D + bicubic': (29.65, 0.8949, 0.079)}
+   V3 - V2 (submitted) PSNR +9.33 [9.21, 9.46] wins 100%
+   V3 - BM3D + bicubic PSNR +0.67 [0.62, 0.71] wins 98%
+   V3 - V2 final PSNR +0.05 [0.04, 0.06] wins 64%
+EPE V3 - V2 final -0.0082 [-0.0131, -0.0038]  LERerr +0.0539 [0.0352, 0.0754]
+EPE V3 - V2 (submitted) -0.2206 [-0.2619, -0.1809]  LERerr -0.0899 [-0.1776, -0.0113]
+EPE V3 - BM3D + bicubic -0.0685 [-0.0828, -0.0556]  LERerr +0.0190 [-0.0057, 0.0446]
+d2d Bicubic 0.708 0.285 0.987 {'open': 0.2, 'particle': 0.36, 'protrusion': 0.24, 'bridge': 0.34}
+d2d BM3D + bicubic 0.762 0.44 0.686 {'bridge': 0.54, 'open': 0.32, 'protrusion': 0.32, 'particle': 0.58}
+d2d V2 (submitted) 0.798 0.465 0.776 {'bridge': 0.56, 'open': 0.36, 'protrusion': 0.34, 'particle': 0.6}
+d2d V2 fine-tuned 0.837 0.55 0.716 {'bridge': 0.7, 'open': 0.38, 'protrusion': 0.46, 'particle': 0.66}
+d2d V2 + edge loss 0.838 0.56 0.72 {'bridge': 0.7, 'open': 0.38, 'protrusion': 0.48, 'particle': 0.68}
+d2d V3 dot attention 0.839 0.57 0.706 {'bridge': 0.76, 'open': 0.36, 'protrusion': 0.5, 'particle': 0.66}
+d2d V3 (proposed) 0.831 0.565 0.69 {'bridge': 0.7, 'open': 0.4, 'protrusion': 0.5, 'particle': 0.66}
+d2d Clean reference 1.0 1.0 1.0 {'open': 1.0, 'particle': 1.0, 'protrusion': 1.0, 'bridge': 1.0}
+d2d V2 final 0.835 0.57 0.718 {'open': 0.4, 'particle': 0.66, 'protrusion': 0.5, 'bridge': 0.72}
+d2d V3 final 0.816 0.58 0.656 {'open': 0.42, 'particle': 0.64, 'protrusion': 0.52, 'bridge': 0.74}
+unc ratio at defects 1.736577033996582
+attn {
+"V3 dot attention/0": {
+"query_similarity": 0.9715607166290283,
+"patch_dist_ratio": 1.0851373672485352
+},
+"V3 dot attention/1": {
+"query_similarity": 0.9814398884773254,
+"patch_dist_ratio": 1.128309726715088
+},
+"V3 (proposed)/0": {
+"query_similarity": 0.599010705947876,
+"patch_dist_ratio": 0.5163834095001221
+},
+"V3 (proposed)/1": {
+"query_similarity": 0.43428125977516174,
+"patch_dist_ratio": 0.38479718565940857
+},
+"V3 final/0": {
+"query_similarity": 0.5769460201263428,
+"patch_dist_ratio": 0.46524593234062195
+},
+"V3 final/1": {
+"query_similarity": 0.4336555600166321,
+"patch_dist_ratio": 0.3626975417137146
+}
+}
+unc {'q': {'0.8': 1.3263, '0.9': 1.8064, '0.95': 2.2833}, 'sem_sim/nominal': {'0.8': 0.7923, '0.9': 0.8928, '0.95': 0.9447, 'err_in_top10': 0.1837, 'oracle_top10': 0.3276, 'mean_halfwidth': 0.0267, 'img_corr': 0.8362}, 'sem_sim/severe': {'0.8': 0.7756, '0.9': 0.8802, '0.95': 0.9349, 'err_in_top10': 0.1662, 'oracle_top10': 0.3266, 'mean_halfwidth': 0.0476, 'img_corr': 0.869}, 'real_sem/nominal': {'0.8': 0.6251, '0.9': 0.7661, '0.95': 0.8607, 'err_in_top10': 0.2414, 'oracle_top10': 0.3526, 'mean_halfwidth': 0.0181, 'img_corr': 0.6102}, 'real_sem/severe': {'0.8': 0.6442, '0.9': 0.7797, '0.95': 0.867, 'err_in_top10': 0.2526, 'oracle_top10': 0.3823, 'mean_halfwidth': 0.0294, 'img_corr': 0.9629}, 'bsds/nominal': {'0.8': 0.761, '0.9': 0.8665, '0.95': 0.924, 'err_in_top10': 0.1983, 'oracle_top10': 0.3602, 'mean_halfwidth': 0.0702, 'img_corr': 0.9002}, 'urban/nominal': {'0.8': 0.7396, '0.9': 0.8419, '0.95': 0.8998, 'err_in_top10': 0.16, 'oracle_top10': 0.3379, 'mean_halfwidth': 0.0937, 'img_corr': 0.701}}

@@ -93,7 +93,7 @@ def get_default_checkpoint():
 
     return os.path.join(
         script_dir,
-        "checkpoints",
+        "weights",
         "model_v2_best.pth"
     )
 

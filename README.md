@@ -246,6 +246,28 @@ V2's combined **L1 + SSIM loss** trades a marginal amount of PSNR for a measurab
 
 ---
 
+##  Update — RestorationNet V3
+
+V3 keeps the V2 network and adds two blocks that let similar patches help each other, plus a trust map that shows which pixels to doubt. The code, weights and results are in [`v3/`](v3/README.md).
+
+Results on the same 320 test images:
+
+| Model | PSNR (dB) ↑ | SSIM ↑ | LPIPS ↓ |
+|---|---:|---:|---:|
+| Bicubic ×2 | 22.7146 | 0.5364 | 0.4461 |
+| **RestorationNet V2** (submitted) | 27.8352 | 0.7611 | 0.3061 |
+| **RestorationNet V3** (extra KLA training) | **27.9770** | **0.7668** | **0.2862** |
+
+V3 had extra training on the KLA training images and V2 did not, so the gain cannot be credited to the V3 design alone.
+
+```text
+cd v3
+pip install -r requirements.txt torch
+python run.py <input-dir> <output-dir> --model v3-kla
+```
+
+---
+
 ##  Model Efficiency — V2
 
 | Property | Value |

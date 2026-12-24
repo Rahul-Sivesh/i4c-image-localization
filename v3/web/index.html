@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Chip image restoration explained</title>
+<meta name="claude:search" content="Animated explainer of a neural network that cleans and enlarges noisy electron microscope images of computer chips. Step through the damage model and the network layer by layer, see where its attention looks, run the real model in the browser on a sample or your own image, and compare results. Yellow and graphite style; also called an SEM denoising and super-resolution demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--y:#f2bf2a;--on:#1d1c18;--bg:light-dark(#fbfaf5,#1f1e1a);--ink:light-dark(#1d1c18,#f1eee2);--soft:light-dark(#5b584c,#b9b4a1);--line:light-dark(#d9d5c6,#444136);--card:light-dark(#eeebdf,#2a2923);--ac:light-dark(#1f45c4,#8fa8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,38px)}h3{font-size:19px;margin:0;font-weight:600}
+p{margin:0;max-width:66ch}section{padding:56px 0}.w{max-width:1160px;margin:auto;padding:0 20px;display:grid;gap:22px}
+canvas,img{display:block;width:100%;height:auto;image-rendering:pixelated}.q{color:var(--soft);font-size:15px}
+button,select,.file{font:500 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:none;color:inherit;border-radius:4px;cursor:pointer}
+button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}input[type=range]{width:100%;height:44px;accent-color:var(--ac);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
+figure{margin:0;display:grid;gap:8px}figcaption{font-size:15px;color:var(--soft)}
+.yel{background:var(--y);color:var(--on)}.yel .q{color:#3d3820}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}section{padding:40px 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>.hero{padding:36px 0 40px}.hero .w{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;gap:36px}.hero .t{display:grid;gap:18px}.scan{position:relative;touch-action:pan-y;cursor:ew-resize}.scan span{position:absolute;bottom:10px;background:var(--on);color:#fff;padding:3px 10px;font-size:15px}.scan span:first-of-type{left:10px}.scan span:last-of-type{right:10px}
+@media(max-width:760px){.hero .w{grid-template-columns:minmax(0,1fr)}.scan{order:-1}}</style>
+<section class="hero yel"><div class="w"><div class="t"><h1>How our network restores a noisy chip image</h1>
+<p>An electron microscope can scan a chip quickly or cleanly, not both. This network takes one fast, grainy 128 × 128 scan and returns a clean 256 × 256 image, with a map of the pixels it is unsure about.</p>
+<p class="q">The picture is a real metal layer of a commercial chip that the network never saw in training. Its scan was shrunk and made noisy for this test. Drag across it to compare.</p></div>
+<div class="scan"><canvas id="hero" width="512" height="512" role="img" aria-label="Real chip image: noisy input on the left, restored output on the right"></canvas><span>Input</span><span>Restored</span></div></div></section>
+
+<style>#path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 0;counter-reset:s}#path li{position:relative;padding:34px 18px 0 0;font-size:15.5px;line-height:1.45}#path li::before{content:"";position:absolute;top:9px;left:0;right:0;height:4px;background:var(--line)}#path li::after{content:"";position:absolute;top:0;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--soft)}#path .new::after{border-color:var(--ac)}#path .new::before{background:var(--ac)}#path b{display:block;font-size:17px}#path li:last-child::before{right:auto;width:0}
+@media(prefers-reduced-motion:no-preference){#path li::after{animation:hop 20s calc(var(--i)*2s) infinite}}@keyframes hop{0%,9.9%{background:var(--y);transform:scale(1.35)}10%,100%{background:var(--bg);transform:none}}
+@media(max-width:900px){#path{grid-template-columns:minmax(0,1fr);gap:0}#path li{padding:0 0 22px 40px}#path li::before{top:0;bottom:0;left:9px;right:auto;width:4px;height:auto}#path li:last-child{padding-bottom:0}}</style>
+<section id="project"><div class="w"><h2>The project from start to finish</h2><p>Grey steps are the hackathon work. Blue steps are the enhancement made for the paper.</p>
+<ol id="path"><li style="--i:0"><b>Problem</b>KLA gives noisy 128 × 128 images and asks for clean 256 × 256 ones.</li><li style="--i:1"><b>Baseline</b>Bicubic resizing. It enlarges the noise as well.</li><li style="--i:2"><b>V1</b>Eight residual blocks and an L1 loss. 27.91 dB on KLA's test split.</li><li style="--i:3"><b>V2, submitted</b>Adds a structure loss. 27.84 dB, with better SSIM and LPIPS.</li><li style="--i:4" class="new"><b>Re-check</b>The contest images turn out to be photographs, not wafers.</li><li style="--i:5" class="new"><b>Simulator</b>3,000 chip-like images whose true edges are known.</li><li style="--i:6" class="new"><b>V3</b>Two context blocks and a trust branch join the V2 network.</li><li style="--i:7" class="new"><b>Calibrate</b>100 separate images set the width of the 90% trust band.</li><li style="--i:8" class="new"><b>Test</b>Edges, widths, roughness and defects, on simulated and real chips.</li><li style="--i:9" class="new"><b>Deploy</b>Command line, web service, and the model on this page.</li></ol></div></section>
+
+<style>.dm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}.sl{display:grid;gap:2px}@media(max-width:760px){.dm{grid-template-columns:minmax(0,1fr)}}</style>
+<section id="damage"><div class="w"><h2>Three kinds of damage happen before we see the image</h2>
+<div class="dm"><canvas id="dmg" width="256" height="256" role="img" aria-label="Chip pattern being degraded step by step"></canvas><div style="display:grid;gap:16px">
+<div class="row" id="dsteps"></div><h3 id="dh"></h3><p id="dp"></p>
+<label class="sl" for="ss"><span>Speckle strength: <b id="ssv"></b></span><input id="ss" type="range" min="0" max="35" value="15"></label>
+<label class="sl" for="sg"><span>Gaussian strength: <b id="sgv"></b></span><input id="sg" type="range" min="0" max="15" value="4"></label></div></div></div></section>
+
+<style>.net{background:var(--card)}#pipe{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px}#pipe button{flex:1 0 96px;min-height:76px;padding:8px;font-size:15px;line-height:1.2;position:relative;border-color:var(--line);background:var(--bg)}#pipe button[aria-pressed=true]{background:var(--y);color:#1d1c18;border-color:#1d1c18}
+#track{height:6px;background:var(--line);position:relative}#track i{position:absolute;inset:0 auto 0 0;background:var(--ac);width:0;transition:width .5s}.st{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:32px;align-items:center}.st img{max-width:520px}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}dt{color:var(--soft)}dd{margin:0;font-weight:500}@media(max-width:760px){.st{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="net" id="network"><div class="w"><h2>Follow one image through the network</h2><p>These are the network's real internal signals for the picture above. Bright means the layer responds strongly there.</p>
+<div id="pipe" role="group" aria-label="Network stages"></div><div id="track"><i></i></div>
+<div class="st"><img id="stimg" alt="" width="512" height="512"><div style="display:grid;gap:16px"><h3 id="sth" style="font-size:24px"></h3><p id="stp"></p><dl id="std"></dl>
+<div class="row"><button id="prev">Back</button><button id="play" class="p">Pause</button><button id="next">Next</button></div></div></div></div></section>
+
+<section id="attention"><div class="w"><h2>Chips repeat, so the network looks for look-alikes</h2>
+<p>Noise is different at every spot, but the pattern is the same. If the network can find other copies of a feature, it can average them, much like taking extra scans. Tap the left image to pick a spot. The right image shows where the second context block looks for help.</p>
+<div class="two"><figure><canvas id="aq" width="256" height="256" tabindex="0" role="img" aria-label="Choose a spot; arrow keys move it" style="cursor:crosshair"></canvas><figcaption>Input. The square is the chosen spot.</figcaption></figure><figure><canvas id="ak" width="256" height="256" role="img" aria-label="Attention map for the chosen spot"></canvas><figcaption>Yellow marks the places it borrows from.</figcaption></figure></div>
+<div class="row" id="apick"></div></div></section>
+
+<style>.live figure canvas{background:#0003}.g3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}@media(max-width:900px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}.file{display:inline-flex;align-items:center;position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.file:focus-within{outline:3px solid var(--on)}.live button,.live select,.live .file{border-color:var(--on)}.live button.p{background:var(--on);color:#fff}.live select{background:var(--y);color:var(--on)}</style>
+<section class="yel live" id="try"><div class="w"><h2>Run the real model on this device</h2>
+<p>The full 873,853-parameter network downloads once (2.2 MB) and runs in your browser. Your image never leaves the device.</p>
+<div class="row"><select id="pic" aria-label="Sample image"></select><label class="file">Use my image<input id="up" type="file" accept="image/*"></label><select id="lev" aria-label="Noise added"><option value="0.10,0.02">Light noise</option><option value="0.15,0.04" selected>Typical noise</option><option value="0.30,0.10">Heavy noise</option><option value="0,0">No added noise</option></select><button id="go" class="p">Restore</button></div>
+<p id="msg" role="status" class="q">Pick an image and press Restore.</p>
+<div class="g3"><figure><canvas id="l0" width="256" height="256"></canvas><figcaption class="q">Noisy input, 128 × 128</figcaption></figure><figure><canvas id="l1" width="256" height="256"></canvas><figcaption class="q">Bicubic enlargement</figcaption></figure><figure><canvas id="l2" width="256" height="256"></canvas><figcaption class="q">V3 output, 256 × 256</figcaption></figure><figure><canvas id="l3" width="256" height="256"></canvas><figcaption class="q">Trust map: bright means doubtful</figcaption></figure></div></div></section>
+
+<style>.bars{display:grid;gap:26px}.b{display:grid;gap:7px}.b div{display:grid;grid-template-columns:140px minmax(0,1fr) 92px;gap:12px;align-items:center;font-size:16px}.b u{display:block;height:20px;background:var(--soft);text-decoration:none}.b .hi u{background:var(--ac)}.b .hi{font-weight:600}.b span:last-child{text-align:right;font-variant-numeric:tabular-nums}@media(max-width:500px){.b div{grid-template-columns:92px minmax(0,1fr) 74px;font-size:15px}}</style>
+<section id="results"><div class="w"><h2>V3 finds edges and widths best, but it is not best at everything</h2><p>Most of the improvement over the submitted V2 comes from training on chip-like images. V2 retrained shows that share: it is the old network with the new training.</p><div class="two bars" id="bars"></div><p class="q">BM3D is a classical method and was given the true noise level. One scan restored by V3 matches the average of about 14 scans on simulated chips and about 6 on real ones, by PSNR. Line roughness is its other weak spot: V3 reads it 12% too smooth, V2 retrained 8%.</p></div></section>
+
+<style>#gc{width:100%;height:300px;display:block}</style>
+<section id="noise"><div class="w"><h2>The look-alike trick pays off when noise is heavy</h2><p>This is the gain of V3 over the old network with the same training. With little noise there is little to average away, and borrowing from look-alikes costs some detail. As the noise gets heavier, the borrowing helps more and more.</p><svg id="gc" role="img" aria-label="PSNR gain of V3 over retrained V2 against speckle strength: from about minus 0.3 to plus 0.8 decibels on simulated chips and minus 0.2 to plus 0.3 on real chips"></svg></div></section>
+
+<style>.use{background:var(--card)}.u4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 36px}@media(max-width:640px){.u4{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="use"><div class="w"><h2>Where a chip maker could use it</h2><div class="u4">
+<div><h3>Faster measurement</h3><p>Fewer frames per site means more sites measured per hour on the same microscope.</p></div>
+<div><h3>Gentler scans</h3><p>Fewer electrons cause less charging and less shrinkage in delicate resist.</p></div>
+<div><h3>Cleaner defect checks</h3><p>Two dies that should match are easier to compare when both images are clean.</p></div>
+<div><h3>A reason to re-scan</h3><p>The trust map can tell the tool to take a second scan only where the network is unsure. Its scale must first be set on one clean image from that tool.</p></div></div>
+<p class="q">These uses are proposals. The tests here used simulated wafers and one public set of real chip images, not a production line.</p>
+<p class="q">Real chip images: Rothaug et al., Metal-Layer SEM Image Dataset, CC BY 4.0, reduced, contrast-stretched and with noise added.</p></div></section>
+
+<script src="net.js"></script>
+<script>{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),cl=v=>v<0?0:v>1?1:v;
+function draw(c,a,n,m){const k=document.createElement('canvas');k.width=k.height=n;const x=k.getContext('2d'),d=x.createImageData(n,n);for(let i=0;i<n*n;i++){const v=cl(a[i])*255;m?m(d.data,i,cl(a[i])):(d.data[4*i]=d.data[4*i+1]=d.data[4*i+2]=v);d.data[4*i+3]=255}x.putImageData(d,0,0);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(k,0,0,c.width,c.height)}
+const heat=(d,i,v)=>{d[4*i]=29+v*213;d[4*i+1]=28+v*163;d[4*i+2]=24+v*18};
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+// 2x reduction and enlargement with OpenCV's bicubic kernel, as in training
+const cub=t=>{const a=-.75,x=Math.abs(t);return x<=1?((a+2)*x-(a+3))*x*x+1:x<2?((a*x-5*a)*x+8*a)*x-4*a:0};
+function resize(a,n,m){const s=n/m,o=new Float32Array(m*m),t=new Float32Array(n*m),W=[];for(let i=0;i<m;i++){const f=(i+.5)*s-.5,b=Math.floor(f);W.push([-1,0,1,2].map(k=>[Math.min(n-1,Math.max(0,b+k)),cub(f-b-k)]))}
+for(let y=0;y<n;y++)for(let x=0;x<m;x++)for(const[k,w]of W[x])t[y*m+x]+=a[y*n+k]*w;for(let y=0;y<m;y++)for(const[k,w]of W[y])for(let x=0;x<m;x++)o[y*m+x]+=t[k*m+x]*w;return o}
+const vis=(el,f)=>{const io=new IntersectionObserver(e=>f(e.at(-1).isIntersecting),{threshold:.15});io.observe(el)};
+
+fetch('data.json').then(r=>r.json()).then(D=>{const F=s=>Float32Array.from(un(s),v=>v/255);
+// hero
+const hl=F(D.hero.lr),ho=F(D.hero.out),A=document.createElement('canvas'),B=document.createElement('canvas');A.width=A.height=B.width=B.height=512;draw(A,hl,128);draw(B,ho,256);
+const hc=$('hero'),hx=hc.getContext('2d');let pos=calm?.5:0,drag=0,on=1;
+const hd=()=>{const x=Math.round(pos*512);hx.drawImage(B,0,0);hx.drawImage(A,x,0,512-x,512,x,0,512-x,512);hx.fillStyle='#1f45c4';hx.fillRect(x-2,0,4,512)};
+const labels=hc.parentNode.querySelectorAll('span');labels[0].textContent='Restored';labels[1].textContent='Input';
+const mv=e=>{const r=hc.getBoundingClientRect();pos=cl((e.clientX-r.left)/r.width);drag=1;hd()};hc.onpointerdown=mv;hc.onpointermove=e=>{if(e.buttons||e.pointerType==='mouse')mv(e)};hc.onpointerleave=()=>{drag=0};vis(hc,v=>on=v);hd();
+if(!calm){let t0=0;const f=t=>{if(on&&!drag){t0+=.0045;pos=.5-.5*Math.cos(t0*1.6)*1.02;pos=cl(pos);hd()}requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+// damage
+const G=F(D.damage),N1=Float32Array.from({length:16384},gauss),N2=Float32Array.from({length:16384},gauss),g2=resize(G,256,128);let ds=0;
+const DS=[['Clean pattern','This is the image we wish we had: 256 × 256 pixels, no noise. A fab gets close to it only by scanning the same spot many times.'],['Shrunk ×2','A fast scan samples fewer points. The width and height are halved, so three of every four pixels are gone.'],['Speckle added','Every pixel is multiplied by a random number near 1. Bright metal suffers most, dark gaps least.'],['Gaussian added','The electronics add a small random error everywhere, bright or dark. This is what the network receives.']];
+$('dsteps').innerHTML=DS.map((d,i)=>`<button data-i="${i}">${i+1}</button>`).join('');
+const dd=()=>{const a=$('ss').value/100,b=$('sg').value/100;$('ssv').textContent=$('ss').value+'%';$('sgv').textContent=$('sg').value+'%';$('dh').textContent=DS[ds][0];$('dp').textContent=DS[ds][1];document.querySelectorAll('#dsteps button').forEach((q,i)=>{q.setAttribute('aria-pressed',i===ds);q.setAttribute('aria-label',DS[i][0])});if(!ds)return draw($('dmg'),G,256);draw($('dmg'),g2.map((v,i)=>v*(1+(ds>1?a*N1[i]:0))+(ds>2?b*N2[i]:0)),128)};
+let dt=0;const stopD=()=>{clearInterval(dt);dt=0};$('dsteps').onclick=e=>{if(e.target.dataset.i){stopD();ds=+e.target.dataset.i;dd()}};for(const i of['ss','sg'])$(i).oninput=()=>{stopD();ds=i==='ss'?Math.max(2,ds):3;dd()};dd();
+if(!calm){let seen=0;vis($('dmg'),v=>{if(v&&!seen){seen=1;dt=setInterval(()=>{ds=(ds+1)%4;dd()},2600)}})}
+
+// network
+const S=D.stages;let si=0,pt=0,play=!calm,nv=0;$('pipe').innerHTML=S.map((s,i)=>`<button data-i="${i}">${s.short}</button>`).join('');
+S.forEach(s=>{new Image().src=s.img});
+const ns=(user)=>{const s=S[si];$('stimg').src=s.img;$('stimg').alt=s.alt;$('sth').textContent=s.name;$('stp').textContent=s.text;$('std').innerHTML=s.facts.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('');[...$('pipe').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===si));$('track').firstChild.style.width=100*(si+1)/S.length+'%';const b=$('pipe').children[si];$('pipe').scrollTo({left:b.offsetLeft-$('pipe').offsetLeft-60,behavior:calm?'auto':'smooth'})};
+const pl=()=>{$('play').textContent=play?'Pause':'Play';clearInterval(pt);if(play&&nv)pt=setInterval(()=>{si=(si+1)%S.length;ns()},5200)};
+$('pipe').onclick=e=>{const b=e.target.closest('button');if(b){si=+b.dataset.i;play=false;pl();ns()}};$('prev').onclick=()=>{si=(si+S.length-1)%S.length;play=false;pl();ns()};$('next').onclick=()=>{si=(si+1)%S.length;play=false;pl();ns()};$('play').onclick=()=>{play=!play;pl()};vis($('stimg'),v=>{nv=v;pl()});ns();
+
+// attention
+let ai=0,ax=8,ay=8;const AT=D.attn.map(a=>({name:a.name,x:a.x,y:a.y,img:F(a.img),m:un(a.map)}));$('apick').innerHTML=AT.map((a,i)=>`<button data-i="${i}">${a.name}</button>`).join('');
+const at=()=>{const a=AT[ai],o=(ay*16+ax)*1024,r=a.m.subarray(o,o+1024),mx=Math.max(...r,1);[...$('apick').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===ai));draw($('aq'),a.img,128);const g=$('aq').getContext('2d');g.strokeStyle='#1d1c18';g.lineWidth=5;g.strokeRect(ax*16,ay*16,16,16);g.strokeStyle='#f2bf2a';g.lineWidth=2.5;g.strokeRect(ax*16,ay*16,16,16);
+const o2=new Float32Array(16384);for(let y=0;y<128;y++)for(let x=0;x<128;x++)o2[y*128+x]=r[(y>>2)*32+(x>>2)]/mx;const im=a.img;draw($('ak'),o2,128,(d,i,v)=>{const b=im[i]*110,w=v**1.3;d[4*i]=b*(1-w)+242*w;d[4*i+1]=b*(1-w)+191*w;d[4*i+2]=b*(1-w)+42*w})};
+$('aq').onpointerdown=e=>{const r=$('aq').getBoundingClientRect();ax=Math.min(15,Math.floor((e.clientX-r.left)/r.width*16));ay=Math.min(15,Math.floor((e.clientY-r.top)/r.height*16));at()};$('aq').onkeydown=e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k){e.preventDefault();ax=Math.min(15,Math.max(0,ax+k[0]));ay=Math.min(15,Math.max(0,ay+k[1]));at()}};$('apick').onclick=e=>{const b=e.target.closest('button');if(b){ai=+b.dataset.i;ax=AT[ai].x;ay=AT[ai].y;at()}};ax=AT[0].x;ay=AT[0].y;at();
+
+// live model
+const P=D.samples.map(s=>({name:s.name,gt:F(s.gt)}));let mine=null,net=null;$('pic').innerHTML=P.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
+const say=t=>{$('msg').textContent=t},add=(u)=>new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=()=>n(Error('The maths library did not load. Check the connection and try again.'));document.head.append(s)});
+const load=async()=>{if(net)return;say('Loading the maths library…');if(!window.tf)await add('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');await tf.ready();say('Downloading the network (2.2 MB)…');const r=await fetch('model.json');if(!r.ok)throw Error('The network file did not load.');net=loadNet(tf,await r.json())};
+$('up').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await createImageBitmap(f),k=document.createElement('canvas');k.width=k.height=256;const x=k.getContext('2d',{willReadFrequently:true}),s=Math.min(b.width,b.height);x.drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,256,256);const d=x.getImageData(0,0,256,256).data;mine=Float32Array.from({length:65536},(_,i)=>(.299*d[4*i]+.587*d[4*i+1]+.114*d[4*i+2])/255);if(!$('pic').querySelector('[value=mine]'))$('pic').add(new Option('My image','mine'));$('pic').value='mine';go()}catch{say('That file could not be read as an image. Try a PNG or JPEG.')}};
+const psnr=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=(cl(a[i])-b[i])**2;return -10*Math.log10(s/a.length)};
+let busy=0;const go=async()=>{if(busy)return;busy=1;$('go').disabled=true;try{await load();say('Restoring… This can take up to 20 seconds without a graphics chip.');await new Promise(r=>setTimeout(r,30));const gt=$('pic').value==='mine'?mine:P[$('pic').value].gt,[a,b]=$('lev').value.split(',').map(Number),lr=resize(gt,256,128).map(v=>v*(1+a*gauss())+b*gauss()),bi=resize(lr,128,256);
+const t=performance.now(),[y,u]=await net.run(lr,128,128),ms=performance.now()-t;draw($('l0'),lr,128);draw($('l1'),bi,256);draw($('l2'),y,256);draw($('l3'),u.map(v=>v/.25),256,heat);let c=0;for(let i=0;i<65536;i++)c+=Math.abs(y[i]-gt[i])<=u[i];
+say(`Done in ${ms.toFixed(0)} ms. PSNR: bicubic ${psnr(bi,gt).toFixed(1)} dB, V3 ${psnr(y,gt).toFixed(1)} dB. The 90% trust band held for ${(c/655.36).toFixed(0)}% of pixels.${$('pic').value==='0'?' On real chips it needs recalibrating: one real reference image brings it to 90%.':''}`)}catch(e){say(e.message||'The model could not run on this device.')}busy=0;$('go').disabled=false};
+$('go').onclick=go;$('pic').onchange=$('lev').onchange=()=>{if(net)go()};
+
+// results
+$('bars').innerHTML=D.bars.map(b=>{const m=Math.max(...b.rows.map(r=>r[1]));return `<div class="b"><h3>${b.title}</h3>${b.rows.map((r,i)=>`<div class="${r[2]?'hi':''}"><span>${r[0]}</span><span><u style="width:${Math.max(1,100*(r[1]-(b.lo||0))/(m-(b.lo||0)))}%"></u></span><span>${r[3]}</span></div>`).join('')}<p class="q">${b.note}</p></div>`}).join('');
+// gain against noise
+const gs=$('gc'),gd=()=>{const W=gs.clientWidth,H=300,l=46,r=W<560?16:120,X=x=>l+(x-5)/35*(W-l-r),Y=y=>20+(1-y)/1.5*(H-64),ln=(k,c)=>`<polyline points="${D.gain.map(g=>X(g.x)+','+Y(g[k])).join(' ')}" fill="none" stroke="${c}" stroke-width="3"/>`+D.gain.map(g=>`<circle cx="${X(g.x)}" cy="${Y(g[k])}" r="4.5" fill="${c}"/>`).join(''),e=D.gain.at(-1),n=W<560;
+gs.setAttribute('viewBox',`0 0 ${W} ${H}`);gs.innerHTML=[-.5,0,.5,1].map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${v?'--line':'--ink'})"/><text x="${l-8}" y="${Y(v)+5}" text-anchor="end" font-size="14" fill="var(--soft)">${v>0?'+':v<0?'−':''}${Math.abs(v)}</text>`).join('')+[5,10,20,30,40].map(v=>`<text x="${X(v)}" y="${H-24}" text-anchor="middle" font-size="14" fill="var(--soft)">${v}%</text>`).join('')+`<text x="${l}" y="${H-4}" font-size="14" fill="var(--soft)">Speckle strength</text><text x="${l}" y="13" font-size="14" fill="var(--soft)">Gain in dB</text>`+ln('sim','var(--ac)')+ln('real','var(--soft)')+`<text x="${n?X(28):X(40)+12}" y="${n?Y(.62):Y(e.sim)+5}" ${n?'text-anchor="end"':''} font-size="15" font-weight="600" fill="var(--ac)">Simulated</text><text x="${n?X(36):X(40)+12}" y="${n?Y(-.2):Y(e.real)+5}" ${n?'text-anchor="middle"':''} font-size="15" font-weight="600" fill="var(--soft)">Real chip</text>`};const gro=new ResizeObserver(gd);gro.observe(gs);
+}).catch(e=>{document.querySelector('.hero p').insertAdjacentHTML('afterend','<p role="alert">The pictures did not load. Reload the page to try again.</p>');console.error(e)});
+}</script></body></html>
